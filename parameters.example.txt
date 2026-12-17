@@ -1,0 +1,27 @@
+########################################################
+###### This is a parameter file for SCMA pipeline ######
+########################################################
+
+###### 1. STAR
+genomeDir = /absolute/path/to/STAR_index
+outFilterMatchNminOverLread = 0.33
+outFilterScoreMinOverLread = 0.33
+runThreadN = 40
+sjdbOverhang = 149
+
+###### 2. Quality Control
+min_len = 50
+cutadapt = " -g ^AAGCAGTGGTATCAACGCAGAGTACATGGG --overlap 20 -e 0.1 -m "
+bbduk = " ref=adapters showspeed=f minavgquality=20 maxns=5 k=25 rcomp=t maskmiddle=t minkmerhits=1 hdist=1 mink=17 ktrimtips=60"
+fastp = " --disable_adapter_trimming --trim_poly_x --poly_x_min_len 8 --cut_tail --cut_tail_window_size 4 --cut_tail_mean_quality 20 --cut_front --cut_front_window_size 4 --cut_front_mean_quality 20 --low_complexity_filter --complexity_threshold 30"
+printseq = "-lc_entropy 0.5 -lc_dust 0.5"
+
+###### 3. Kraken2
+kraken2_path = kraken2
+confidence_score = 0.2
+DB_all = /absolute/path/to/Kraken2_classification
+DB_human = /absolute/path/to/Kraken2_host
+
+###### 4. Barcode and UMI length
+barcode_len = 16
+umi_len = 12
