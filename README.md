@@ -213,7 +213,7 @@ Open the cell-associated output in Scanpy.
 ```python
 import scanpy as sc
 
-adata = sc.read_h5ad("/absolute/path/to/new_scma_run/SCMA_Decon/cohort1.cell.filtered.h5ad")
+adata = sc.read_h5ad("/absolute/path/to/new_scma_run/SCMA_Decon/SCMA.cell.filtered.h5ad")
 counts = adata.X
 barcodes = adata.obs
 genera = adata.var
