@@ -5,6 +5,8 @@ import pandas as pd
 from kreport2mpa import kreport2mpa
 import sys
 import time
+from pathlib import Path
+import shutil
 
 def kreport2std(kraken2_second_report, kraken2_second_report_std):
     kreport = pd.read_csv(kraken2_second_report, sep = '\t',  header = None, dtype = str)
@@ -106,44 +108,14 @@ def extractMicrobialReads(args, paraDir):
     getBarcodeKmerMicro(args)
 
     if args["clear"] == 1:
-        command_clear1 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fastq"
-        command_clear2 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fa"
-        command_clear3 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*trim*"
-        command_clear4 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + ".barcodeUMI.txt"
+        root = Path(outPath)
+        targets = {
+            "STAR": ["*_STARgenome", "*_STARpass1", "*.bam", "*.mate*", "*SJ.out.tab"],
+            "QC": ["*.fastq", "*.fq", "*.fa", "*.barcodeUMI.txt"],
+            "Kraken2": ["*.first.*.fa", "*.second.classified.fa", "*.output.txt", "*.report.std.txt"]
+        }
 
-        command_clear6 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + "*first*"
-
-        os.system(command_clear1)
-        os.system(command_clear2)
-        os.system(command_clear3)
-        os.system(command_clear4)
-        os.system(command_clear6)
-
-    if args["clear"] == 2:
-        command_clear1 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fastq"
-        command_clear2 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fa"
-        command_clear3 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*trim*"
-        command_clear4 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + ".barcodeUMI.txt"
-        command_clear5 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fq"
-
-        command_clear6 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + "*first*"
-        command_clear8 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".second.classified.fa"
-
-        os.system(command_clear1 + " && " + command_clear2 + " && " + command_clear3 + " && " + command_clear4 + " && " + command_clear5 + " && " + command_clear6 + " && " + command_clear8)
-
-    if args["clear"] == 3:
-        command_clear1 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fastq"
-        command_clear2 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fa"
-        command_clear3 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*trim*"
-        command_clear4 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + ".barcodeUMI.txt"
-        command_clear5 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "QC") + "/" + args["sampleName"] + "*fq"
-
-        command_clear6 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".first.classified.fa"
-        command_clear7 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".first.unclassified.fa"
-        #command_clear8 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".kraken2.second.output.txt"
-        command_clear9 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".first.unclassifiedNonHumanReads.fa"
-        command_clear10 = "rm -rf " + os.path.join(args["outPath"], args["sampleName"], "Kraken2") + "/" + args["sampleName"] + ".second.classified.fa"
-
-        os.system(command_clear1 + " && " + command_clear2 + " && " + command_clear3 + " && " + command_clear4 + " && " + command_clear5 + " && " + command_clear6+ " && " + command_clear7 + " && " + command_clear9 + " && " + command_clear10)
-
-
+        for folder, patterns in targets.items():
+            for pattern in patterns:
+                for file in (root / folder).glob(pattern):
+                    shutil.rmtree(file) if file.is_dir() else file.unlink()
