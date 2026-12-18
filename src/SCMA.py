@@ -28,7 +28,7 @@ def getargv(argv=None):
     pre.add_argument("--fq2", help="Read 2 FASTQ containing transcript sequences")
     pre.add_argument("--star", type=int, choices=(0, 1), help="Run STAR before QC (1, default) or skip STAR (0)")
     pre.add_argument("--both", type=int, choices=(0, 1), help="For 5' libraries, analyze both mates (1, default) or only R2 (0) for microbial sequences")
-    pre.add_argument("--clear", type=int, choices=(0, 1, 2, 3), help="Intermediate file cleanup level after extraction (default: 0, keep all files)")
+    pre.add_argument("--clear", type=int, choices=(0, 1), help="Intermediate file cleanup after extraction (default: 1, remove selected intermediate files)")
 
     post = parser.add_argument_group("postprocess")
     post.add_argument("-s", "--samples", help="Tab-separated file with a header and sample names in the first column")
@@ -37,7 +37,7 @@ def getargv(argv=None):
     args = vars(parser.parse_args(argv))
     if args["mode"] == "preprocess":
         required = {"paraFile": "-p", "sampleName": "-n", "end": "--end", "fq1": "--fq1", "fq2": "--fq2"}
-        args = {"star": 1, "clear": 0, "fq0": False, "both": 1, **args}
+        args = {"star": 1, "clear": 1, "fq0": False, "both": 1, **args}
     else:
         required = {"samples": "-s"}
 
